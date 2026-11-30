@@ -29,8 +29,16 @@
     ia: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="6" fill="#7c3aed"/><path d="M12 5l1.6 4.4L18 11l-4.4 1.6L12 17l-1.6-4.4L6 11l4.4-1.6L12 5z" fill="#ffffff"/></svg>',
     cmd: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="2" y="4" width="20" height="16" rx="3" fill="#0c0c0c" stroke="#94a3b8" stroke-width="1.5"/><path d="M6 10l3 2.5L6 15M11 15h5" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     vscode: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="5" fill="#1e293b"/><path d="M17.5 4.5L10 11.2 6.5 8.5 5 9.6l3.3 2.4L5 14.4l1.5 1.1 3.5-2.7 7.5 6.7 2.5-1.2V5.7l-2.5-1.2z" fill="#38bdf8"/></svg>',
-    octocat: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>'
+    octocat: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>',
+    copy: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>'
   };
+
+  function copiarTexto(texto) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).catch(function () {});
+    }
+  }
 
   function renderBalao(b) {
     var cls = "hq-balao hq-balao--" + (b.tipo || "fala");
@@ -71,18 +79,23 @@
     if (app === "navegador_github") {
       return (
         '<div class="pc-app-window">' +
-        '<div class="pc-win-titlebar"><span>Navegador — GitHub</span><button type="button" class="pc-win-close" data-minimizar="1">✕</button></div>' +
+        '<div class="safari-bar">' +
+        '<div class="mac-dots"><span class="mac-dot mac-dot--red"></span><span class="mac-dot mac-dot--yellow"></span><span class="mac-dot mac-dot--green"></span></div>' +
+        '<div class="safari-url">🔒 github.com/' + (repo.nome || "") + "</div>" +
+        '<button type="button" class="pc-win-close" data-minimizar="1">✕</button>' +
+        "</div>" +
         '<div class="pc-win-body">' +
-        '<div class="gh-urlbar"><span>🔒</span><span class="gh-url-pill">https://github.com/' + (repo.nome || "") + "</span></div>" +
         '<div class="gh-header">' + ICONS.octocat + "<span>" + (repo.nome || "") + "</span></div>" +
         '<div class="gh-content">' +
         '<div class="gh-repo-bar">' +
         '<span style="font-size:0.7rem;color:#57606a;">Branch: <strong>' + (repo.branch || "main") + "</strong></span>" +
-        '<button type="button" class="gh-code-btn" data-acao="navegador_github:btn_copiar_https">' +
-        (estado.urlCopiada ? "HTTPS Copiado ✓" : "<> Code (HTTPS)") +
+        '<span class="gh-code-btn"><> Code (HTTPS)</span>' +
+        "</div>" +
+        '<div class="copy-box">' +
+        "<code>" + (repo.url_https || "") + "</code>" +
+        '<button type="button" class="copy-btn ' + (estado.urlCopiada ? "copiado" : "") + '" data-acao="navegador_github:btn_copiar_https" data-copy-text="' + (repo.url_https || "") + '" aria-label="Copiar URL HTTPS">' +
+        (estado.urlCopiada ? ICONS.check : ICONS.copy) +
         "</button></div>" +
-        '<div style="font-size:0.65rem;background:#f6f8fa;padding:0.35rem 0.5rem;border:1px solid #d0d7de;border-radius:6px;word-break:break-all;">' +
-        (repo.url_https || "") + "</div>" +
         '<div class="gh-files">' +
         '<div class="gh-file-row"><span>📁 backend/</span><span>app inicial</span></div>' +
         '<div class="gh-file-row"><span>📄 README.md</span><span>instruções</span></div>' +
@@ -107,16 +120,25 @@
 
     if (app === "terminal") {
       var cmd = "git clone " + (repo.url_https || "");
+      var termLines = estado.repoClonado
+        ? '<div class="term-line" style="animation-delay:0.05s">> ' + cmd + "</div>" +
+          '<div class="term-line term-line--ok" style="animation-delay:0.35s">✓ Conectando ao GitHub (HTTPS)...</div>' +
+          '<div class="term-line term-line--ok" style="animation-delay:0.70s">✓ Recebendo objetos de projeto-trilhar...</div>' +
+          '<div class="term-line term-line--info" style="animation-delay:1.05s">i Pasta local \'projeto-trilhar\' criada.</div>' +
+          '<div class="term-line term-line--ok" style="animation-delay:1.35s">Success! Repositório conectado.</div>'
+        : "<div>> aguardando comando...</div>";
       return (
         '<div class="pc-app-window">' +
-        '<div class="pc-win-titlebar"><span>Prompt de Comando (cmd.exe)</span><button type="button" class="pc-win-close" data-minimizar="1">✕</button></div>' +
-        '<div class="cmd-body">' +
-        "<div>Microsoft Windows [Versão 10.0]<br>C:\\Users\\Estagiario\\Projetos> " +
-        (estado.repoClonado ? cmd + "<br>Cloning into 'projeto-trilhar'...<br>Receiving objects: 100%, done." : "_") +
+        '<div class="magic-term">' +
+        '<div class="magic-term-head">' +
+        '<div class="mac-dots"><span class="mac-dot mac-dot--red"></span><span class="mac-dot mac-dot--yellow"></span><span class="mac-dot mac-dot--green"></span></div>' +
+        '<button type="button" class="pc-win-close" data-minimizar="1">✕</button>' +
         "</div>" +
+        '<div class="magic-term-body">' +
+        "<div>" + termLines + "</div>" +
         '<button type="button" class="cmd-run-btn" data-acao="terminal:btn_executar_clone">' +
         (estado.repoClonado ? "Clonado com sucesso ✓" : "Executar: " + cmd) +
-        "</button></div></div>"
+        "</button></div></div></div>"
       );
     }
 
@@ -187,15 +209,14 @@
       "</div>" +
       renderJanelaSO(cena) +
       "</div>" +
-      '<div class="pc-taskbar">' +
-      '<div class="pc-taskbar-apps">' +
-      '<span style="color:#60a5fa;display:inline-flex;margin-right:4px;">' + ICONS.win + "</span>" +
+      '<div class="pc-dock-wrap">' +
+      '<div class="pc-dock-pill">' +
       '<button type="button" class="pc-task-btn ' + (estado.appAberto === "navegador_github" ? "ativo" : "") + '" data-acao="navegador_github:icone_navegador" title="Navegador">' + ICONS.browser + "</button>" +
       '<button type="button" class="pc-task-btn ' + (estado.appAberto === "assistente_ia" ? "ativo" : "") + '" data-acao="assistente_ia:icone_ia" title="Assistente de IA">' + ICONS.ia + "</button>" +
-      '<button type="button" class="pc-task-btn ' + (estado.appAberto === "terminal" ? "ativo" : "") + '" data-acao="terminal:icone_terminal" title="Prompt de Comando">' + ICONS.cmd + "</button>" +
+      '<button type="button" class="pc-task-btn ' + (estado.appAberto === "terminal" ? "ativo" : "") + '" data-acao="terminal:icone_terminal" title="Terminal">' + ICONS.cmd + "</button>" +
       '<button type="button" class="pc-task-btn ' + (estado.appAberto === "vscode" ? "ativo" : "") + '" data-acao="vscode:icone_vscode" title="VS Code">' + ICONS.vscode + "</button>" +
       "</div>" +
-      '<span style="font-size:0.65rem;color:#cbd5e1;">Etapa ' + Math.min(estado.etapaIdx + 1, etapas.length) + "/" + etapas.length + " · 09:14</span>" +
+      '<span class="pc-stage-badge">Etapa ' + Math.min(estado.etapaIdx + 1, etapas.length) + "/" + etapas.length + "</span>" +
       "</div></div></div>";
 
     if (concluida) {
@@ -206,6 +227,8 @@
 
     root.querySelectorAll("[data-acao]").forEach(function (btn) {
       btn.onclick = function () {
+        var copyTxt = btn.getAttribute("data-copy-text");
+        if (copyTxt) copiarTexto(copyTxt);
         var partes = btn.getAttribute("data-acao").split(":");
         tentarAcao(partes[0], partes[1]);
       };

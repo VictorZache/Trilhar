@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% from "_macros.html" import trilha_icone, progresso_circular %}
+
+{% block title %}{{ user.username }} — Perfil Trilhar{% endblock %}
+
+{% block content %}
+<div class="gh-profile-layout">
+  <!-- Coluna Esquerda (Sidebar estilo GitHub) -->
+  <aside class="gh-sidebar">
+    <div class="gh-avatar-lg" aria-hidden="true">
+      {{ user.username[:2] | upper }}
+    </div>
+
+    <div class="gh-identity">
+      <h1>{{ user.username }}</h1>
+      <p class="gh-handle">@{{ user.username }} · {{ "Estudante" if user.tipo == "aluno" else "Educador(a)" }}</p>
+      {% if user.carreira_recomendada %}
+      <span class="trilha-card-badge" style="margin-top: 0.4rem; display: inline-block;">{{ user.carreira_recomendada }}</span>
+      {% endif %}
+    </div>
+
+    <p class="gh-bio-text">
+      {{ perfil.bio if perfil.bio else "Explorando carreiras em tecnologia e construindo minhas primeiras trilhas no Trilhar." }}
+    </p>
+
+    <details class="gh-edit-details">
+      <summary class="btn btn-outline btn-sm btn-full">Editar perfil</summary>
+      <form method="post" action="/perfil" class="gh-edit-form">
+        <div class="form-group" style="margin-bottom: 0.75rem;">
+          <label for="bio">Bio</label>
+          <textarea id="bio" name="bio" rows="2" class="form-control" maxlength="220" placeholder="Conte o que você está aprendendo...">{{ perfil.bio }}</textarea>
+        </div>
+        <div class="form-group" style="margin-bottom: 0.75rem;">
+          <label for="escola">Escola / Turma</label>
+          <input type="text" id="escola" name="escola" class="form-control" maxlength="100" value="{{ perfil.escola }}" placeholder="Ex.: EREM Recife - 2º Ano">
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm btn-full">Salvar alterações</button>
+      </form>
+    </details>
+
+    <ul class="gh-meta-list">
+      <li><span>E-mail:</span> {{ user.email }}</li>
+      {% if perfil.escola %}
+      <li><span>Escola:</span> {{ perfil.escola }}</li>
+      {% endif %}
+      {% if perfil.membro_desde %}
+      <li><span>Membro desde:</span> {{ perfil.membro_desde }}</li>
+      {% endif %}
+    </ul>
+
+    <div class="gh-achievements">
+      <h3>Conquistas</h3>
+      <div class="gh-badges-row">
+        <span class="gh-achiev" title="Conta criada no Trilhar">Primeiro Passo</span>
+        {% if user.quiz_feito %}
+        <span class="gh-achiev gh-achiev--on">Quiz Concluído</span>
+        {% endif %}
+        {% if perfil.total_acertos > 0 %}
+        <span class="gh-achiev gh-achiev--on">Primeira Missão</span>
+        {% endif %}
+        {% if perfil.trilhas_concluidas > 0 %}
+        <span class="gh-achiev gh-achiev--on">Trilha Finalizada</span>
+        {% endif %}
+      </div>
+    </div>
+  </aside>
+
+  <!-- Coluna Direita (README, Pinned, Contribuições, Atividades) -->
+  <section class="gh-main-col">
+    <!-- Bloco username/README.md -->
+    <div class="gh-readme-box">
+      <div class="gh-readme-head">
+        <span>{{ user.username }} / <strong>README.md</strong></span>
+        <span class="lp-tag">Perfil Público</span>
+      </div>
+      <div class="gh-readme-body">
+        <h2>Olá, eu sou @{{ user.username }}</h2>
+        <p>
+          {% if user.carreira_recomendada %}
+          Minha área de maior afinidade no quiz vocacional foi <strong>{{ user.carreira_recomendada }}</strong>.
+          {% else %}
+          Ainda não concluí meu quiz vocacional — <a href="/aluno/quiz" class="link-animado">descobrir minha área</a>.
+          {% endif %}
+        </p>
+        <div class="gh-stats-row">
+          <span><strong>{{ perfil.trilhas | length }}</strong> trilhas ativas</span>
+          <span><strong>{{ perfil.total_acertos }}</strong> missões concluídas</span>
+          <span><strong>{{ perfil.total_atividades }}</strong> envios registrados</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pinned (Trilhas em Destaque) -->
+    <div>
+      <div class="gh-section-head">
+        <h2>Trilhas em destaque</h2>
+        <a href="/estudante/trilhas" class="link-animado">Ver todas</a>
+      </div>
+      <div class="gh-pinned-grid">
+        {% for t in perfil.trilhas %}
+        <a href="/estudante/trilha/{{ t.id }}" class="gh-pinned-card">
+          <div class="gh-pinned-top">
+            <span class="gh-pinned-title">{{ trilha_icone(t.icone, 16) }} {{ t.nome }}</span>
+            <span class="trilha-card-badge">{{ "Introdutória" if t.introdutoria else "Carreira" }}</span>
+          </div>
+          <p class="gh-pinned-desc">{{ t.descricao }}</p>
+          <div class="gh-pinned-foot">
+            <span>Missão atual: {{ t.missao_atual }}</span>
+            <span>{{ "Concluída ✓" if t.concluida else "Em andamento" }}</span>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Mapa de Contribuições (últimas 12 semanas) -->
+    <div class="gh-contrib-box">
+      <div class="gh-section-head">
+        <h2>{{ perfil.total_atividades }} atividades nos últimos 84 dias</h2>
+        <span style="font-size: 0.78rem; color: var(--muted-foreground);">Menos <span class="gh-legend"></span> Mais</span>
+      </div>
+      <div class="gh-contrib-grid" role="img" aria-label="Mapa de atividades dos últimos 84 dias">
+        {% for dia in perfil.grade_dias %}
+        <span class="gh-contrib-cell lvl-{{ dia.nivel }}" title="{{ dia.data }}: {{ dia.qtd }} envio(s)"></span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Atividade Recente -->
+    <div class="gh-activity-box">
+      <h2>Atividade recente</h2>
+      {% if perfil.atividades_recentes %}
+      <ul class="gh-activity-list">
+        {% for a in perfil.atividades_recentes %}
+        <li>
+          <span>
+            <strong>{{ a.titulo }}</strong>
+            <small style="color: var(--muted-foreground);">em {{ a.trilha_nome }}</small>
+          </span>
+          <span class="trilha-card-badge">{{ "Acertou ✓" if a.correto else "Tentativa" }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p style="color: var(--muted-foreground); font-size: 0.9rem;">Nenhuma missão respondida ainda. Comece pela trilha <strong>Introdução ao GitHub</strong>!</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

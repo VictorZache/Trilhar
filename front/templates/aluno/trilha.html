@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import trilha_icone, label_tipo_jogo %}
+{% from "_macros.html" import trilha_icone, label_tipo_jogo, progresso_circular %}
 
 {% block title %}{{ trilha.nome }} - Trilhar{% endblock %}
 
@@ -10,6 +10,9 @@
     <p>{{ trilha.descricao }}</p>
   </div>
   <div style="opacity: 0.25; flex-shrink: 0;">{{ trilha_icone(trilha.icone, 64) }}</div>
+  <div style="display: flex; align-items: center; gap: 1rem; flex-shrink: 0;">
+    {{ progresso_circular(progresso.missao_atual - 1, missoes|length, progresso.concluida, 76, true) }}
+  </div>
 </div>
 
 <h2 style="font-size: 1.25rem; font-weight: 600; color: var(--foreground); margin-bottom: 1rem;">Suas Missões</h2>

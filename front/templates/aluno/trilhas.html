@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import trilha_icone %}
+{% from "_macros.html" import trilha_icone, progresso_circular %}
 
 {% block title %}Trilhas de Aprendizagem - Trilhar{% endblock %}
 
@@ -17,19 +17,21 @@
       <div class="trilha-card-icon">{{ trilha_icone(t.icone, 22) }}</div>
       <div class="trilha-card-info">
         <h3>{{ t.nome }}</h3>
+        {% if t.introdutoria %}
+        <span class="trilha-card-badge">Introdutória</span>
+        {% elif t.recomendada %}
         <span class="trilha-card-badge">Recomendado para você</span>
+        {% endif %}
       </div>
     </div>
     <div class="trilha-card-body">
       <p style="color: var(--muted-foreground); font-size: 0.9rem; margin-bottom: 1rem;">{{ t.descricao }}</p>
-      <div class="trilha-card-progress">
-        <div class="trilha-card-progress-label">
-          <span>Missão atual</span>
-          <span>{{ t.missao_atual }}</span>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
+        <div>
+          <div style="font-size: 0.8rem; color: var(--muted-foreground);">Progresso na trilha</div>
+          <strong style="font-size: 0.95rem; color: var(--foreground);">Missão {{ t.missao_atual }}</strong>
         </div>
-        <div class="trilha-card-progress-bar">
-          <div class="trilha-card-progress-fill" style="width: {{ (t.missao_atual / 10) * 100 }}%;"></div>
-        </div>
+        {{ progresso_circular(t.missao_atual - 1, 1 if t.introdutoria else 10, t.concluida, 58) }}
       </div>
       {% if t.concluida %}
       <span style="color: var(--color-success); font-weight: 600; font-size: 0.875rem; display: inline-block; margin-top: 0.5rem;">✓ Concluída</span>

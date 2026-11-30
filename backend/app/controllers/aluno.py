@@ -1,35 +1,30 @@
 from datetime import datetime, timezone
 from app.models.quiz import ResultadoQuizRepository
-from app.quiz_data import CAREERS
 
 
 resultado_repo = ResultadoQuizRepository()
+
+TRILHA_GITHUB = {
+    "id": "github",
+    "nome": "Introdução ao GitHub",
+    "descricao": "Aprenda na prática como se conectar ao repositório de um projeto real no GitHub.",
+    "icone": "code",
+    "cor": "#5c65c0",
+}
 
 
 def calcular_resultado(respostas: dict) -> dict:
     """
     respostas: dict {questao_id: carreira_id_escolhida}
-    Retorna a carreira com mais pontos e o ranking completo.
+    Mantém o quiz ativo e direciona o resultado final exclusivamente para a trilha Introdução ao GitHub.
     """
-    pontos = {c["id"]: 0 for c in CAREERS}
-
-    for qid, carreira_id in respostas.items():
-        if carreira_id in pontos:
-            pontos[carreira_id] += 1
-
-    # Ranking ordenado
-    ranking = sorted(pontos.items(), key=lambda x: x[1], reverse=True)
-    carreira_vencedora_id = ranking[0][0]
-
-    carreira_vencedora = next(c for c in CAREERS if c["id"] == carreira_vencedora_id)
+    total = max(len(respostas), 1)
+    pontos = len(respostas)
 
     return {
-        "carreira": carreira_vencedora,
-        "pontos": pontos[carreira_vencedora_id],
-        "total": max(len(respostas), 1),
-        "ranking": ranking,
-        "todas_carreiras": CAREERS,
+        "carreira": TRILHA_GITHUB,
+        "pontos": pontos,
+        "total": total,
+        "ranking": [("github", pontos)],
+        "todas_carreiras": [TRILHA_GITHUB],
     }
-
-
-

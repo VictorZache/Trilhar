@@ -66,3 +66,18 @@
 } -%}
 {{ mapa.get(tipo, tipo | replace('_', ' ') | title) }}
 {%- endmacro %}
+
+{% macro progresso_circular(atual, total=10, concluida=false, tamanho=64, escuro=false) -%}
+{%- set pct_raw = 100 if concluida else (((atual / total) * 100) | round | int if total > 0 else 0) -%}
+{%- set pct = [0, [pct_raw, 100] | min] | max -%}
+{%- set circ = 263.89 -%}
+{%- set offset = (circ * (1 - pct / 100)) | round(2) -%}
+<div class="circular-progress {{ 'circular-progress--dark' if escuro else '' }}" style="width: {{ tamanho }}px; height: {{ tamanho }}px;" role="progressbar" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100">
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <circle class="cp-track" cx="50" cy="50" r="42" />
+    <circle class="cp-fill" cx="50" cy="50" r="42"
+      style="stroke-dasharray: {{ circ }}; stroke-dashoffset: {{ offset }};" />
+  </svg>
+  <span class="cp-value">{{ pct }}%</span>
+</div>
+{%- endmacro %}

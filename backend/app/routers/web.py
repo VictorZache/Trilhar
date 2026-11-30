@@ -9,6 +9,8 @@ from app.controllers.web import (
     login_post,
     dashboard_get,
     logout,
+    perfil_get,
+    perfil_post,
 )
 
 router = APIRouter()
@@ -58,3 +60,16 @@ async def get_dashboard(request: Request):
 @router.post("/logout")
 async def post_logout(request: Request):
     return logout(request)
+
+@router.get("/perfil", response_class=HTMLResponse)
+async def get_perfil(request: Request):
+    return perfil_get(request)
+
+
+@router.post("/perfil", response_class=HTMLResponse)
+async def post_perfil(
+    request: Request,
+    bio: str = Form(""),
+    escola: str = Form(""),
+):
+    return perfil_post(request, bio, escola)
