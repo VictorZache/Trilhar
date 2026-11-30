@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Trilhar — Orientação Vocacional e Trilhas em TI{% endblock %}</title>
-  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/style.css?v=9">
 </head>
 <body>
 <div class="app">
@@ -21,6 +21,7 @@
           {% if user.tipo == "aluno" and user.quiz_feito %}
           <a href="/estudante/trilhas" class="navbar-item">Trilhas</a>
           {% endif %}
+          <a href="/perfil" class="navbar-item">Perfil</a>
           {% else %}
           <a href="/#como-funciona" class="navbar-item">Como funciona</a>
           <a href="/#depoimentos" class="navbar-item">Histórias</a>
@@ -71,6 +72,7 @@
   </main>
   {% endblock %}
 
+  {% if request.url.path in ["/", "/login", "/cadastro"] %}
   <footer class="site-footer">
     <div class="lp-container">
       <div class="footer-grid">
@@ -110,6 +112,7 @@
       </div>
     </div>
   </footer>
+  {% endif %}
 </div>
 
 <div id="toast-container" class="toast-container"></div>

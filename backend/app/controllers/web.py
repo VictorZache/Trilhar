@@ -8,6 +8,8 @@ from app.controllers.auth import cadastrar_usuario, autenticar_usuario
 from app.controllers.auth import obter_usuario_logado
 from app.config import SESSION_DURATION_DAYS
 from app.models.session import SessionRepository
+from app.database import get_conn
+from app.controllers.trilha import listar_trilhas
 
 session_repo = SessionRepository()
 
@@ -125,3 +127,90 @@ def logout(request: Request):
     resp = RedirectResponse("/login", status_code=status.HTTP_302_FOUND)
     resp.delete_cookie("session_token")
     return resp
+
+def perfil_get(request: Request):
+    token = request.cookies.get("session_token")
+    usuario = obter_usuario_logado(token)
+    if not usuario:
+        return RedirectResponse("/login")
+
+    conn = get_conn()
+    try:
+        c = conn.cursor()
+        c.execute("SELECT bio, escola, created_at FROM users WHERE id = ?", (usuario["id"],))
+        row = c.fetchone()
+        bio = (row["bio"] if row and row["bio"] else "") or ""
+        escola = (row["escola"] if row and row["escola"] else "") or ""
+        created_at = row["created_at"][:10] if row and row["created_at"] else ""
+
+        c.execute(
+            """
+            SELECT m.titulo, r.correto, r.criado_em, t.nome AS trilha_nome
+            FROM resposta_missao r
+            JOIN missoes m ON m.id = r.missao_id
+            JOIN trilhas t ON t.id = m.trilha_id
+            WHERE r.aluno_id = ?
+            ORDER BY r.id DESC
+            """,
+            (usuario["id"],),
+        )
+        respostas = [dict(r) for r in c.fetchall()]
+    finally:
+        conn.close()
+
+    trilhas = listar_trilhas(usuario["id"], usuario.get("carreira_recomendada"))
+
+    # Contagem por dia nos últimos 84 dias (12 semanas) para o gráfico estilo GitHub
+    por_dia = {}
+    total_acertos = 0
+    for r in respostas:
+        dia = (r["criado_em"] or "")[:10]
+        if dia:
+            por_dia[dia] = por_dia.get(dia, 0) + 1
+        if r["correto"]:
+            total_acertos += 1
+
+    hoje = datetime.now(timezone.utc).date()
+    grade_dias = []
+    for offset in range(83, -1, -1):
+        d = (hoje - timedelta(days=offset)).isoformat()
+        qtd = por_dia.get(d, 0)
+        nivel = 0 if qtd == 0 else (1 if qtd == 1 else (2 if qtd <= 3 else 3))
+        grade_dias.append({"data": d, "qtd": qtd, "nivel": nivel})
+
+    perfil = {
+        "bio": bio,
+        "escola": escola,
+        "membro_desde": created_at,
+        "trilhas": trilhas,
+        "grade_dias": grade_dias,
+        "total_atividades": len(respostas),
+        "total_acertos": total_acertos,
+        "atividades_recentes": respostas[:6],
+        "trilhas_concluidas": sum(1 for t in trilhas if t.get("concluida")),
+    }
+
+    return templates.TemplateResponse(
+        "perfil.html",
+        {"request": request, "user": usuario, "perfil": perfil},
+    )
+
+
+def perfil_post(request: Request, bio: str = "", escola: str = ""):
+    token = request.cookies.get("session_token")
+    usuario = obter_usuario_logado(token)
+    if not usuario:
+        return RedirectResponse("/login")
+
+    conn = get_conn()
+    try:
+        c = conn.cursor()
+        c.execute(
+            "UPDATE users SET bio = ?, escola = ? WHERE id = ?",
+            (bio.strip()[:220], escola.strip()[:100], usuario["id"]),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    return RedirectResponse("/perfil", status_code=status.HTTP_303_SEE_OTHER)

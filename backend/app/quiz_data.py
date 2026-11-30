@@ -716,85 +716,6 @@ CAREERS = [
             },
         ]
     },
-    {
-        "id": "design",
-        "nome": "Design UX/UI",
-        "descricao": "Cria a aparência e a experiência de apps e sites. Ideal para quem gosta de desenhar, cores e deixar bonito e fácil de usar.",
-        "icone": "pencil",
-        "cor": "#f43f5e",
-        "conhecimento_necessario": [
-            {
-                "titulo": "O que é experiência do usuário (UX)",
-                "descricao": "Aprenda o que é experiência do usuário e por que é importante.",
-                "tipo_jogo": "conceito",
-                "descricao_jogo": "Responda perguntas sobre o que é UX e por que é importante.",
-                "dados": {"tipo": "conceito", "tema": "ux_conceito"}
-            },
-            {
-                "titulo": "Interface do usuário (UI)",
-                "descricao": "Aprenda o que é interface do usuário e seus elementos.",
-                "tipo_jogo": "ui",
-                "descricao_jogo": "Identifique elementos de interface em exemplos de interfaces.",
-                "dados": {"tipo": "ui", "tema": "ui"}
-            },
-            {
-                "titulo": "Teoria das cores",
-                "descricao": "Aprenda sobre cores e como usá-las em design.",
-                "tipo_jogo": "cores",
-                "descricao_jogo": "Crie combinações de cores harmônicas para interfaces.",
-                "dados": {"tipo": "cores", "tema": "teoria_cores"}
-            },
-            {
-                "titulo": "Tipografia",
-                "descricao": "Aprenda sobre fontes e como usá-las em design.",
-                "tipo_jogo": "tipografia",
-                "descricao_jogo": "Escolha fontes apropriadas para diferentes contextos de design.",
-                "dados": {"tipo": "tipografia", "tema": "tipografia"}
-            },
-            {
-                "titulo": "Wireframes e protótipos",
-                "descricao": "Aprenda a criar wireframes e protótipos de interfaces.",
-                "tipo_jogo": "wireframe",
-                "descricao_jogo": "Crie wireframes simples para páginas ou telas.",
-                "dados": {"tipo": "wireframe", "tema": "wireframe"}
-            },
-            {
-                "titulo": "Design responsivo",
-                "descricao": "Aprenda a criar interfaces que funcionam em diferentes dispositivos.",
-                "tipo_jogo": "responsivo",
-                "descricao_jogo": "Adapte interfaces para diferentes tamanhos de tela.",
-                "dados": {"tipo": "responsivo", "tema": "responsivo"}
-            },
-            {
-                "titulo": "Acessibilidade",
-                "descricao": "Aprenda a tornar interfaces acessíveis para todos os usuários.",
-                "tipo_jogo": "acessibilidade",
-                "descricao_jogo": "Identifique barreiras de acessibilidade e sugira melhorias.",
-                "dados": {"tipo": "acessibilidade", "tema": "acessibilidade"}
-            },
-            {
-                "titulo": "Ferramentas de design (Figma, etc.)",
-                "descricao": "Aprenda sobre ferramentas populares de design.",
-                "tipo_jogo": "ferramenta",
-                "descricao_jogo": "Identifique ferramentas comuns de design e seus usos.",
-                "dados": {"tipo": "ferramenta", "tema": "ferramentas_design"}
-            },
-            {
-                "titulo": "Pesquisa com usuários",
-                "descricao": "Aprenda a realizar pesquisas com usuários para informar o design.",
-                "tipo_jogo": "pesquisa",
-                "descricao_jogo": "Planeje e execute pesquisas simples com usuários.",
-                "dados": {"tipo": "pesquisa", "tema": "pesquisa_usuarios"}
-            },
-            {
-                "titulo": "Testes de usabilidade",
-                "descricao": "Aprenda a realizar testes de usabilidade com usuários reais.",
-                "tipo_jogo": "teste_usabilidade",
-                "descricao_jogo": "Planeje e conduza testes de usabilidade simples.",
-                "dados": {"tipo": "teste_usabilidade", "tema": "testes_usabilidade"}
-            },
-        ]
-    },
 ]
 
 QUESTOES_TODAS = [
@@ -1550,3 +1471,6 @@ QUESTOES_TODAS = [
         ],
     },
 ]
+
+for _q in QUESTOES_TODAS:
+    _q["opcoes"] = [op for op in _q["opcoes"] if op[1] != "design"]

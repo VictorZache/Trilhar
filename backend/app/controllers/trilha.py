@@ -1,6 +1,5 @@
 import json
 from app.models.trilha import TrilhaRepository, MissaoRepository, ProgressoTrilhaRepository, RespostaMissaoRepository
-from app.quiz_data import CAREERS
 
 trilha_repo = TrilhaRepository()
 missao_repo = MissaoRepository()

@@ -3,22 +3,7 @@ import sqlite3
 import json
 
 from app.config import DB_PATH, DATA_DIR
-from app.quiz_data import CAREERS
 from app.hq_piloto import MISSAO_PILOTO_GITHUB
-
-# Tipo de jogo para cada posicao de conhecimento (0-9)
-TIPOS_JOGO = [
-    "ordem",      # 0: arrastar e soltar em ordem
-    "categoria",  # 1: arrastar para categoria
-    "data",       # 2: ordenar por data
-    "memoria",    # 3: jogo da memoria
-    "quiz",       # 4: pergunta multipla escolha
-    "arrastar",   # 5: arrastar item para destino correto
-    "codigo",     # 6: arrastar blocos de codigo
-    "quebra",     # 7: montar pecas do quebra-cabeca
-    "labirinto",  # 8: caminho correto
-    "simulador",  # 9: simular cenario
-]
 
 
 def get_conn():
@@ -71,6 +56,15 @@ def _garantir_trilha_piloto_hq(c):
             "UPDATE missoes SET dados_jogo = ? WHERE id = ?",
             (dados_json, missao_row[0]),
         )
+
+    # Remove todas as outras trilhas e seus conteúdos, mantendo apenas Introdução ao GitHub
+    c.execute(
+        "DELETE FROM resposta_missao WHERE missao_id IN (SELECT id FROM missoes WHERE trilha_id != ?)",
+        (trilha_id,),
+    )
+    c.execute("DELETE FROM progresso_trilha WHERE trilha_id != ?", (trilha_id,))
+    c.execute("DELETE FROM missoes WHERE trilha_id != ?", (trilha_id,))
+    c.execute("DELETE FROM trilhas WHERE id != ?", (trilha_id,))
 
 
 def init_db():
@@ -179,44 +173,6 @@ def init_db():
             )
             """
         )
-
-        # Seed de dados iniciais (trilhas e missoes) a partir de quiz_data.py
-        from app.quiz_data import CAREERS
-
-        c = conn.cursor()
-        c.execute("SELECT COUNT(*) FROM trilhas")
-        if c.fetchone()[0] == 0:
-            for carreira in CAREERS:
-                c.execute(
-                    "INSERT INTO trilhas (nome, descricao, icone, cor, ordem) VALUES (?, ?, ?, ?, ?)",
-                    (
-                        carreira["nome"],
-                        carreira["descricao"],
-                        carreira["icone"],
-                        carreira["cor"],
-                        1 if carreira["id"] == "desenvolvimento" else 99,
-                    ),
-                )
-                trilha_id = c.lastrowid
-                for i, conhecimento in enumerate(
-                    carreira.get("conhecimento_necessario", []), 1
-                ):
-                    # conhecimento agora eh um dicionario com titulo, descricao, tipo_jogo, dados
-                    tipo_jogo = conhecimento.get("tipo_jogo", TIPOS_JOGO[(i - 1) % len(TIPOS_JOGO)])
-                    dados_jogo = json.dumps(
-                        {"conhecimento": conhecimento, "tipo": tipo_jogo}
-                    )
-                    c.execute(
-                        "INSERT INTO missoes (trilha_id, titulo, descricao, tipo_jogo, dados_jogo, ordem) VALUES (?, ?, ?, ?, ?, ?)",
-                        (
-                            trilha_id,
-                            conhecimento.get("titulo", str(conhecimento)),
-                            conhecimento.get("descricao", "Conteudo em breve."),
-                            tipo_jogo,
-                            dados_jogo,
-                            i,
-                        ),
-                    )
         _garantir_trilha_piloto_hq(c)
         conn.commit()
     finally:
@@ -236,6 +192,14 @@ def init_db():
             pass
         try:
             c.execute("ALTER TABLE users ADD COLUMN carreira_recomendada TEXT")
+        except sqlite3.OperationalError:
+            pass
+        try:
+            c.execute("ALTER TABLE users ADD COLUMN bio TEXT DEFAULT ''")
+        except sqlite3.OperationalError:
+            pass
+        try:
+            c.execute("ALTER TABLE users ADD COLUMN escola TEXT DEFAULT ''")
         except sqlite3.OperationalError:
             pass
         conn.commit()
