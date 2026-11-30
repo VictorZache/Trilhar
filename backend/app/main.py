@@ -14,6 +14,7 @@ from app.database import init_db
 from app.routers import web
 from app.routers import aluno
 from app.routers import trilha
+from app.routers import api
 
 app = FastAPI(title="Trilhar - MVP Login e Cadastro")
 
@@ -26,5 +27,6 @@ app.mount(
 app.include_router(web.router)
 app.include_router(aluno.router)
 app.include_router(trilha.router)
+app.include_router(api.router)
 
 init_db()
