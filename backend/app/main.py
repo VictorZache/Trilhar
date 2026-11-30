@@ -16,7 +16,7 @@ from app.routers import aluno
 from app.routers import trilha
 from app.routers import api
 
-app = FastAPI(title="Trilhar - MVP Login e Cadastro")
+app = FastAPI(title="Trilhar")
 
 app.mount(
     "/static",
