@@ -1,0 +1,341 @@
+/* ==========================================================================
+   WIDGET DE ACESSIBILIDADE TRILHAR (Prefixo isolado: a11y-widget-)
+   ========================================================================== */
+
+.a11y-widget-svg-filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Botão Skip to Content (visível ao focar via teclado) */
+.a11y-widget-skip {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 10001;
+  background: #1c0b2b;
+  color: #ffffff;
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 2px solid #ffff00;
+  transition: top 0.15s ease;
+}
+
+.a11y-widget-skip:focus {
+  top: 16px;
+  outline: 3px solid #ffff00;
+  outline-offset: 2px;
+}
+
+/* Container fixo do Widget (fora de .app para não sofrer distorção de filtros) */
+.a11y-widget-root {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9999;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #1c0b2b;
+}
+
+.a11y-widget-trigger {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: #1c0b2b;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(28, 11, 43, 0.35);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.a11y-widget-trigger:hover {
+  transform: translateY(-2px) scale(1.04);
+  background: #413b6b;
+}
+
+.a11y-widget-trigger:focus-visible {
+  outline: 3px solid #ff9900;
+  outline-offset: 3px;
+}
+
+/* Painel Suspenso */
+.a11y-widget-panel {
+  position: absolute;
+  right: 0;
+  bottom: 64px;
+  width: 310px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  background: #ffffff;
+  color: #1c0b2b;
+  border: 2px solid #1c0b2b;
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(28, 11, 43, 0.25);
+  padding: 1rem;
+  display: none;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.a11y-widget-panel.a11y-widget-open {
+  display: flex;
+}
+
+.a11y-widget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 0.55rem;
+}
+
+.a11y-widget-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1c0b2b;
+}
+
+.a11y-widget-close {
+  background: transparent;
+  border: 1px solid #cbd5e1;
+  color: #1c0b2b;
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.a11y-widget-close:hover {
+  background: #f1f5f9;
+}
+
+.a11y-widget-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.a11y-widget-font-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: #f7f9ff;
+  border: 1px solid #d9e1ff;
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+}
+
+.a11y-widget-font-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.a11y-widget-font-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.a11y-widget-step-btn {
+  border: 1px solid #5c65c0;
+  background: #ffffff;
+  color: #1c0b2b;
+  border-radius: 6px;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.a11y-widget-step-btn:hover:not(:disabled) {
+  background: #5c65c0;
+  color: #ffffff;
+}
+
+.a11y-widget-step-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.a11y-widget-font-value {
+  min-width: 44px;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.a11y-widget-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1c0b2b;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.a11y-widget-btn:hover {
+  background: #f7f9ff;
+  border-color: #5c65c0;
+}
+
+.a11y-widget-btn[aria-pressed="true"] {
+  background: #1c0b2b;
+  color: #ffffff;
+  border-color: #1c0b2b;
+}
+
+.a11y-widget-status {
+  font-size: 0.72rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #1c0b2b;
+  flex-shrink: 0;
+}
+
+.a11y-widget-btn[aria-pressed="true"] .a11y-widget-status {
+  background: #ffff00;
+  color: #000000;
+}
+
+.a11y-widget-note {
+  margin: 0;
+  font-size: 0.74rem;
+  color: #475569;
+  line-height: 1.35;
+}
+
+.a11y-widget-reset {
+  width: 100%;
+  padding: 0.6rem;
+  border-radius: 8px;
+  border: none;
+  background: #b91c1c;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 0.2rem;
+}
+
+.a11y-widget-reset:hover {
+  background: #991b1b;
+}
+
+.a11y-widget-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* ==========================================================================
+   MODOS DE ACESSIBILIDADE APLICADOS NA PÁGINA (.app)
+   ========================================================================== */
+
+/* 2. Fonte Legível (apenas quando a fonte original não é padrão legível) */
+html[data-a11y-readable-font="true"] body,
+html[data-a11y-readable-font="true"] .app * {
+  font-family: Arial, Helvetica, sans-serif !important;
+  letter-spacing: 0.03em !important;
+  line-height: 1.65 !important;
+}
+
+/* 3. Destaque de Links e Botões */
+html[data-a11y-highlight-links="true"] .app a,
+html[data-a11y-highlight-links="true"] .app button,
+html[data-a11y-highlight-links="true"] .app [role="button"] {
+  text-decoration: underline !important;
+  text-decoration-thickness: 2.5px !important;
+  text-underline-offset: 3px !important;
+  outline: 2px solid #5c65c0 !important;
+  outline-offset: 2px !important;
+  background-color: rgba(111, 149, 255, 0.14) !important;
+}
+
+/* 4. Alto Contraste */
+html[data-a11y-contrast="true"] body,
+html[data-a11y-contrast="true"] .app,
+html[data-a11y-contrast="true"] .app header,
+html[data-a11y-contrast="true"] .app main,
+html[data-a11y-contrast="true"] .app footer,
+html[data-a11y-contrast="true"] .app section,
+html[data-a11y-contrast="true"] .app div,
+html[data-a11y-contrast="true"] .app article,
+html[data-a11y-contrast="true"] .app form,
+html[data-a11y-contrast="true"] .app input,
+html[data-a11y-contrast="true"] .app textarea,
+html[data-a11y-contrast="true"] .app select,
+html[data-a11y-contrast="true"] .app table,
+html[data-a11y-contrast="true"] .app th,
+html[data-a11y-contrast="true"] .app td {
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+
+html[data-a11y-contrast="true"] .app a,
+html[data-a11y-contrast="true"] .app button,
+html[data-a11y-contrast="true"] .app [role="button"],
+html[data-a11y-contrast="true"] .app strong,
+html[data-a11y-contrast="true"] .app h1,
+html[data-a11y-contrast="true"] .app h2,
+html[data-a11y-contrast="true"] .app h3 {
+  color: #ffff00 !important;
+}
+
+html[data-a11y-contrast="true"] .app img,
+html[data-a11y-contrast="true"] .app svg {
+  opacity: 1 !important;
+  visibility: visible !important;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+/* 5. Modo Daltonismo (aplicado apenas em .app para preservar position: fixed) */
+html[data-a11y-colorblind="protanopia"] .app {
+  filter: url(#a11y-filter-protanopia);
+}
+html[data-a11y-colorblind="deuteranopia"] .app {
+  filter: url(#a11y-filter-deuteranopia);
+}
+html[data-a11y-colorblind="tritanopia"] .app {
+  filter: url(#a11y-filter-tritanopia);
+}
+html[data-a11y-colorblind="achromatopsia"] .app {
+  filter: grayscale(100%);
+}
+
+/* 6. Destaque do Foco do Teclado */
+html[data-a11y-focus="true"] :focus-visible {
+  outline: 3.5px solid #ff9900 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px rgba(28, 11, 43, 0.5) !important;
+}

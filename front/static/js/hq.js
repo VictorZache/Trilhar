@@ -9,11 +9,12 @@
   var cenas = dados.cenas || [];
   var fechamento = dados.fechamento || {};
 
-  var estado = {
+var estado = {
     fase: "cenas",
     cenaIdx: 0,
     etapaIdx: 0,
     appAberto: "desktop",
+    codeMenuAberto: false,
     urlCopiada: false,
     comandoValidado: false,
     repoClonado: false,
@@ -89,13 +90,18 @@
         '<div class="gh-content">' +
         '<div class="gh-repo-bar">' +
         '<span style="font-size:0.7rem;color:#57606a;">Branch: <strong>' + (repo.branch || "main") + "</strong></span>" +
-        '<span class="gh-code-btn"><> Code (HTTPS)</span>' +
-        "</div>" +
-        '<div class="copy-box">' +
-        "<code>" + (repo.url_https || "") + "</code>" +
-        '<button type="button" class="copy-btn ' + (estado.urlCopiada ? "copiado" : "") + '" data-acao="navegador_github:btn_copiar_https" data-copy-text="' + (repo.url_https || "") + '" aria-label="Copiar URL HTTPS">' +
-        (estado.urlCopiada ? ICONS.check : ICONS.copy) +
+        '<button type="button" class="gh-code-btn" id="btn-toggle-gh-code">' +
+        (estado.urlCopiada ? "<> Code ✓" : "<> Code (HTTPS) ▾") +
         "</button></div>" +
+        (estado.codeMenuAberto || estado.urlCopiada
+          ? '<div class="gh-code-popover">' +
+            '<div class="gh-code-popover-title">Clone via HTTPS</div>' +
+            '<div class="copy-box">' +
+            "<span>" + (repo.url_https || "") + "</span>" +
+            '<button type="button" class="copy-btn" data-acao="navegador_github:btn_copiar_https" title="Copiar URL">' +
+            (estado.urlCopiada ? "Copiado ✓" : "Copiar") +
+            "</button></div></div>"
+          : "") +
         '<div class="gh-files">' +
         '<div class="gh-file-row"><span>📁 backend/</span><span>app inicial</span></div>' +
         '<div class="gh-file-row"><span>📄 README.md</span><span>instruções</span></div>' +
@@ -107,14 +113,25 @@
     if (app === "assistente_ia") {
       return (
         '<div class="pc-app-window">' +
-        '<div class="pc-win-titlebar"><span>Assistente de IA</span><button type="button" class="pc-win-close" data-minimizar="1">✕</button></div>' +
-        '<div class="pc-win-body" style="padding:0.65rem; gap:0.5rem;">' +
-        '<p style="font-size:0.74rem;"><strong>Sugestão gerada:</strong> leia com atenção e valide apenas o comando seguro para baixar o repositório.</p>' +
-        '<button type="button" class="btn btn-outline btn-sm" style="justify-content:flex-start;font-size:0.72rem;" data-acao="assistente_ia:btn_validar_comando_ia">' +
-        (estado.comandoValidado ? "✓ Validado: git clone <url>" : "Validar: git clone <url> (baixa cópia local)") +
+        '<div class="pc-win-titlebar pc-win-titlebar--dark"><span>Assistente de IA</span><button type="button" class="pc-win-close" data-minimizar="1">✕</button></div>' +
+        '<div class="ia-chat-shell">' +
+        '<div class="ia-chat-messages">' +
+        '<div class="ia-msg ia-msg--user">Já tenho a URL HTTPS do repositório. Qual comando uso no terminal para baixar uma cópia para o meu PC?</div>' +
+        '<div class="ia-msg ia-msg--bot">' +
+        '<div class="ia-bot-head"><span class="ia-avatar"></span><span>Assistente de IA</span></div>' +
+        '<div>Para baixar um repositório remoto pela primeira vez, use <strong>git clone</strong>. Cuidado: comandos como <code>git reset --hard</code> apagam alterações locais. Qual você valida?</div>' +
+        '<button type="button" class="ia-choice-btn ' + (estado.comandoValidado ? "ia-choice-btn--ok" : "") + '" data-acao="assistente_ia:btn_validar_comando_ia">' +
+        (estado.comandoValidado ? "✓ Validado: git clone <url>" : "✓ Validar: git clone <url> (baixa cópia local)") +
         "</button>" +
-        '<button type="button" class="btn btn-outline btn-sm" style="justify-content:flex-start;font-size:0.72rem;" data-acao="assistente_ia:btn_comando_perigoso">Executar: git reset --hard (apaga alterações locais)</button>' +
-        "</div></div>"
+        '<button type="button" class="ia-choice-btn" data-acao="assistente_ia:btn_comando_perigoso">⚠ Executar: git reset --hard (apaga alterações locais)</button>' +
+        "</div></div>" +
+        '<div class="ia-composer">' +
+        '<span class="ia-avatar"></span>' +
+        '<input type="text" class="ia-composer-input" placeholder="Escreva sua pergunta..." disabled>' +
+        '<span class="ia-composer-icons">' +
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>' +
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>' +
+        "</span></div></div></div>"
       );
     }
 
@@ -147,11 +164,40 @@
         '<div class="pc-app-window">' +
         '<div class="pc-win-titlebar pc-win-titlebar--dark"><span>Visual Studio Code — projeto-trilhar</span><button type="button" class="pc-win-close" data-minimizar="1">✕</button></div>' +
         '<div class="vscode-shell">' +
-        '<div class="vscode-activity"><span>📁</span><span>🔍</span><span>🌿</span></div>' +
-        '<div class="vscode-sidebar"><div style="font-size:0.6rem;color:#9ca3af;margin-bottom:0.35rem;">EXPLORADOR</div><div>▾ projeto-trilhar</div><div style="padding-left:0.5rem;">📄 app.py<br>📄 README.md</div></div>' +
-        '<div class="vscode-editor"><span style="color:#60a5fa;"># projeto-trilhar (main)</span><br>' +
-        (estado.repoClonado ? '<span style="color:#34d399;">print("Repositório conectado!")</span>' : "<span>Nenhuma pasta aberta.</span>") +
-        "</div></div></div>"
+        '<div class="vscode-workbench">' +
+        '<div class="vscode-activity">' +
+        '<span class="vscode-act-item vscode-act-item--active" title="Explorador"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>' +
+        '<span class="vscode-act-item" title="Pesquisar"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>' +
+        '<span class="vscode-act-item" title="Controle de Código"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg><span class="vscode-act-badge">1</span></span>' +
+        '<span class="vscode-act-item" title="Extensões"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>' +
+        "</div>" +
+        '<div class="vscode-sidebar">' +
+        '<div style="font-size:0.54rem;color:#9ca3af;letter-spacing:0.05em;margin-bottom:0.25rem;">EXPLORADOR</div>' +
+        '<div style="color:#e2e8f0;font-weight:600;">▾ PROJETO-TRILHAR</div>' +
+        '<div style="padding-left:0.45rem;">▾ backend<br>' +
+        '<span style="padding-left:0.45rem;color:#93c5fd;">▸ app</span><br>' +
+        '<span style="padding-left:0.45rem;color:#fde047;">🐍 main.py</span><br>' +
+        '📘 README.md<br>📄 requirements.txt</div>' +
+        "</div>" +
+        '<div class="vscode-main">' +
+        '<div class="vscode-tabs"><span class="vscode-tab vscode-tab--active">🐍 main.py</span><span class="vscode-tab">📘 README.md</span></div>' +
+        '<div class="vscode-editor">' +
+        (estado.repoClonado
+          ? '<div><span class="vscode-ln">1</span><span style="color:#6a9955;"># projeto-trilhar (branch: main)</span></div>' +
+            '<div><span class="vscode-ln">2</span><span style="color:#c586c0;">from</span> <span style="color:#4ec9b0;">fastapi</span> <span style="color:#c586c0;">import</span> <span style="color:#9cdcfe;">FastAPI</span></div>' +
+            '<div><span class="vscode-ln">3</span><span style="color:#9cdcfe;">app</span> = <span style="color:#dcdcaa;">FastAPI</span>(title=<span style="color:#ce9178;">"Trilhar"</span>)</div>' +
+            '<div><span class="vscode-ln">4</span><span style="color:#dcdcaa;">print</span>(<span style="color:#ce9178;">"Repositório conectado!"</span>)</div>'
+          : '<div><span class="vscode-ln">1</span><span style="color:#9ca3af;">Nenhuma pasta conectada ainda.</span></div>') +
+        "</div>" +
+        '<div class="vscode-terminal">' +
+        '<div class="vscode-term-tabs"><span>PROBLEMAS</span><span>SAÍDA</span><span class="ativo">TERMINAL</span></div>' +
+        (estado.repoClonado
+          ? '<div style="color:#9ca3af;">PS C:\\Estagiario\\projeto-trilhar> <span style="color:#e2e8f0;">git status</span></div>' +
+            '<div style="color:#4ade80;">On branch main — Your branch is up to date with \'origin/main\'.</div>'
+          : '<div style="color:#9ca3af;">Aguardando clonagem do repositório...</div>') +
+        "</div></div></div>" +
+        '<div class="vscode-statusbar"><span>🌿 main* · ✓ 0 ⚠ 0</span><span>Python 3.12 · UTF-8</span></div>' +
+        "</div></div>"
       );
     }
     return "";
@@ -233,12 +279,21 @@
         tentarAcao(partes[0], partes[1]);
       };
     });
+    
     root.querySelectorAll("[data-minimizar]").forEach(function (btn) {
       btn.onclick = function () {
         estado.appAberto = "desktop";
         render();
       };
     });
+
+    var btnCodeToggle = document.getElementById("btn-toggle-gh-code");
+    if (btnCodeToggle) {
+      btnCodeToggle.onclick = function () {
+        estado.codeMenuAberto = !estado.codeMenuAberto;
+        render();
+      };
+    }
 
     var btnProx = document.getElementById("btn-proxima-cena");
     if (btnProx) {
@@ -252,11 +307,64 @@
 
   function renderLeitura() {
     var blocos = fechamento.leitura || [];
+    var t1 = blocos[0] ? blocos[0].texto : "Quando você roda git clone <URL-HTTPS>, o Git cria uma cópia completa do projeto no seu computador conectada ao repositório original.";
+    var t2 = blocos[1] ? blocos[1].texto : "O Terminal permite conversar diretamente com ferramentas como Git, Python e Node.js por meio de comandos curtos e precisos.";
+    var t3 = blocos[2] ? blocos[2].texto : "Assistentes de IA ajudam muito, mas sempre leia o que um comando faz antes de executá-lo.";
+
     var html =
       '<div class="hq-topbar"><strong>Revisão — O que você aprendeu</strong><span class="hq-step-pill">Etapa 1 de 3: Leitura</span></div>' +
-      '<div class="alura-section">' +
-      blocos.map(function (b) { return '<div class="alura-card"><h4>' + b.titulo + "</h4><p>" + b.texto + "</p></div>"; }).join("") +
-      '<div style="display:flex; justify-content:flex-end;"><button type="button" class="btn btn-primary" id="btn-ir-quiz">Ir para o Quiz</button></div></div>';
+      '<div class="readme-shell">' +
+      '<div class="readme-topbar">' +
+      '<span class="readme-topbar-file">' + ICONS.octocat + '<span>README.md — Introdução ao GitHub</span></span>' +
+      '<div class="readme-badges">' +
+      '<span class="readme-badge">🌿 Branch: main</span>' +
+      '<span class="readme-badge">📦 git clone</span>' +
+      '<span class="readme-badge">🤖 IA com senso crítico</span>' +
+      "</div></div>" +
+      '<div class="readme-body">' +
+      '<div class="readme-hero">' +
+      "<h2>🚀 Guia Rápido: Conectando ao Repositório</h2>" +
+      "<p>Resumo prático da sua primeira missão na empresa: localizar o código no GitHub, validar o comando com segurança e trazer o projeto para a sua máquina.</p>" +
+      "</div>" +
+      '<div class="readme-section">' +
+      "<h3>📦 1. Clonando um repositório (git clone)</h3>" +
+      "<p>" + t1 + "</p>" +
+      '<div class="readme-code-win">' +
+      '<div class="readme-code-head"><span>● ● ●   Terminal — Exemplo de execução</span><span>bash / PowerShell</span></div>' +
+      '<pre class="readme-code-pre">' +
+      '<span style="color:#6f95ff;">$</span> <span style="color:#fde047;">git clone</span> <span style="color:#93c5fd;">https://github.com/empresa-tech/projeto-trilhar.git</span>\n' +
+      '<span style="color:#94a3b8;">Cloning into \'projeto-trilhar\'...</span>\n' +
+      '<span style="color:#4ade80;">Receiving objects: 100% (42/42), done.</span>' +
+      "</pre></div>" +
+      '<div class="readme-callout"><strong>💡 Dica:</strong> Você encontra a URL HTTPS clicando no botão verde <strong><> Code</strong> na página principal do repositório no GitHub.</div>' +
+      "</div>" +
+      '<div class="readme-section">' +
+      "<h3>💻 2. Terminal no dia a dia de desenvolvimento</h3>" +
+      "<p>" + t2 + "</p>" +
+      '<table class="readme-table">' +
+      "<thead><tr><th>Comando</th><th>O que faz</th><th>Quando usar</th></tr></thead>" +
+      "<tbody>" +
+      "<tr><td><code>git clone <url></code></td><td>Baixa uma cópia conectada do projeto</td><td>Na primeira vez que você entra no projeto</td></tr>" +
+      "<tr><td><code>cd projeto-trilhar</code></td><td>Entra na pasta recém-criada</td><td>Logo após concluir o clone</td></tr>" +
+      "<tr><td><code>git status</code></td><td>Mostra a branch atual e arquivos alterados</td><td>Antes e depois de editar código</td></tr>" +
+      "</tbody></table>" +
+      "</div>" +
+      '<div class="readme-section">' +
+      "<h3>🛡️ 3. Usando a IA com senso crítico</h3>" +
+      "<p>" + t3 + "</p>" +
+      '<div class="readme-compare">' +
+      '<div class="readme-compare-card readme-compare-card--ok"><strong>✅ Comando Seguro</strong><br><code>git clone <url></code><br>Apenas cria uma cópia local do repositório remoto sem apagar nada.</div>' +
+      '<div class="readme-compare-card readme-compare-card--warn"><strong>⛔ Comando Destrutivo</strong><br><code>git reset --hard</code><br>Apaga alterações locais não salvas. Nunca rode sem ter certeza!</div>' +
+      "</div></div>" +
+      '<ul class="readme-checklist">' +
+      "<li><span>✅</span> <span>Encontrou o repositório e clicou em <strong><> Code</strong> para copiar a URL HTTPS</span></li>" +
+      "<li><span>✅</span> <span>Consultou a IA e filtrou o comando seguro (<code>git clone</code>)</span></li>" +
+      "<li><span>✅</span> <span>Executou a clonagem no Terminal e validou os arquivos no VS Code</span></li>" +
+      "</ul>" +
+      '<div style="display:flex; justify-content:flex-end;">' +
+      '<button type="button" class="btn btn-primary" id="btn-ir-quiz">Ir para o Quiz →</button>' +
+      "</div></div></div>";
+
     root.innerHTML = html;
     document.getElementById("btn-ir-quiz").onclick = function () { estado.fase = "quiz"; render(); };
   }

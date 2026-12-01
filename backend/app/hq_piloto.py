@@ -22,7 +22,7 @@ MISSAO_PILOTO_GITHUB = {
             "titulo": "Boas-vindas na Empresa",
             "visual": {
                 "tipo": "imagem",
-                "src": "/static/hq_images/cena_boas_vindas.png",
+                "src": "/static/hq_images/cena_boas_vindas.png?v=6",
             },
             "baloes": [
                 {
@@ -50,7 +50,7 @@ MISSAO_PILOTO_GITHUB = {
             "titulo": "Estação de Trabalho",
             "visual": {
                 "tipo": "imagem",
-                "src": "/static/hq_images/cena_mesa_pc.png",
+                "src": "/static/hq_images/cena_mesa_pc.png?v=6",
             },
             "apps": ["navegador_github", "assistente_ia", "terminal", "vscode"],
             "repositorio_alvo": {
@@ -166,7 +166,7 @@ MISSAO_PILOTO_GITHUB = {
             "titulo": "Primeira Demanda Concluída!",
             "visual": {
                 "tipo": "imagem",
-                "src": "/static/hq_images/cena_alivio.png",
+                "src": "/static/hq_images/cena_alivio.png?v=6",
             },
             "baloes": [
                 {
