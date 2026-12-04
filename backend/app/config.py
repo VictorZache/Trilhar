@@ -3,6 +3,7 @@ import os
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 BACKEND_DIR = os.path.dirname(BASE_DIR)
 PROJECT_DIR = os.path.dirname(BACKEND_DIR)
+
 if os.environ.get("VERCEL"):
     DATA_DIR = "/tmp/trilhar_data"
 else:

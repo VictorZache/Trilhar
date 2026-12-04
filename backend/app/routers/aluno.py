@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Request, Form, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+
 import random
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -15,11 +16,10 @@ from app.config import SESSION_DURATION_DAYS, TEMPLATES_DIR
 
 router = APIRouter()
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
+
 QUESTOES_POR_QUIZ = 25
 
 session_repo = SessionRepository()
-
-
 
 
 @router.get("/aluno/quiz", response_class=HTMLResponse)
@@ -49,7 +49,7 @@ async def quiz_resultado(request: Request):
     token = request.cookies.get("session_token")
     usuario = obter_usuario_logado(token)
     if not usuario:
-        return RedirectResponse("/login")
+        return RedirectResponse("/login", status_code=status.HTTP_303_SEE_OTHER)
 
     form = await request.form()
     questoes_ids = form.getlist("questoes_ids")
