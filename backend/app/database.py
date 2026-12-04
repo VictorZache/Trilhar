@@ -238,10 +238,28 @@ def init_db():
                 carreira TEXT NOT NULL,
                 pontuacao INTEGER NOT NULL,
                 criado_em TEXT NOT NULL,
-                FOREIGN KEY (aluno_id) REFERENCES alunos(id)
+                FOREIGN KEY (aluno_id) REFERENCES users(id)
             )
             """
         )
+        c.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name='resultados_quiz'"
+        )
+        rq_row = c.fetchone()
+        if rq_row and "REFERENCES alunos(id)" in (rq_row[0] or ""):
+            c.execute("DROP TABLE resultados_quiz")
+            c.execute(
+                """
+                CREATE TABLE resultados_quiz (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    aluno_id INTEGER NOT NULL,
+                    carreira TEXT NOT NULL,
+                    pontuacao INTEGER NOT NULL,
+                    criado_em TEXT NOT NULL,
+                    FOREIGN KEY (aluno_id) REFERENCES users(id)
+                )
+                """
+            )
         c.execute(
             """
             CREATE TABLE IF NOT EXISTS trilhas (
