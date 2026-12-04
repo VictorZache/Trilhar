@@ -13,3 +13,5 @@ DB_PATH = os.path.join(DATA_DIR, "app.db")
 TEMPLATES_DIR = os.path.join(PROJECT_DIR, "front", "templates")
 SESSION_DURATION_DAYS = 7
 SECRET_KEY = "dev-secret-key-change-in-production"
+TURSO_DATABASE_URL = os.environ.get("TURSO_DATABASE_URL", "").strip()
+TURSO_AUTH_TOKEN = os.environ.get("TURSO_AUTH_TOKEN", "").strip()

@@ -1,12 +1,134 @@
 import os
 import sqlite3
 import json
+import httpx
 
-from app.config import DB_PATH, DATA_DIR
+from app.config import DB_PATH, DATA_DIR, TURSO_DATABASE_URL, TURSO_AUTH_TOKEN
 from app.hq_piloto import MISSAO_PILOTO_GITHUB
 
 
+class _TursoRow:
+    """Imita sqlite3.Row suportando row[0], row['coluna'] e dict(row)."""
+    def __init__(self, cols, values):
+        self._cols = list(cols)
+        self._values = list(values)
+        self._map = dict(zip(self._cols, self._values))
+
+    def keys(self):
+        return self._cols
+
+    def __getitem__(self, key):
+        if isinstance(key, (int, slice)):
+            return self._values[key]
+        return self._map[key]
+
+    def get(self, key, default=None):
+        return self._map.get(key, default)
+
+    def __iter__(self):
+        return iter(self._values)
+
+    def __len__(self):
+        return len(self._values)
+
+
+def _encode_arg(val):
+    if val is None:
+        return {"type": "null"}
+    if isinstance(val, bool):
+        return {"type": "integer", "value": "1" if val else "0"}
+    if isinstance(val, int):
+        return {"type": "integer", "value": str(val)}
+    if isinstance(val, float):
+        return {"type": "float", "value": val}
+    return {"type": "text", "value": str(val)}
+
+
+def _decode_cell(cell):
+    ctype = cell.get("type")
+    if ctype == "null":
+        return None
+    val = cell.get("value")
+    if ctype == "integer":
+        return int(val)
+    if ctype == "float":
+        return float(val)
+    return val
+
+
+class _TursoCursor:
+    def __init__(self, conn):
+        self._conn = conn
+        self._rows = []
+        self._idx = 0
+        self.lastrowid = None
+
+    def execute(self, sql, params=()):
+        stmt = {"sql": sql}
+        if params:
+            stmt["args"] = [_encode_arg(p) for p in params]
+
+        resp = self._conn._client.post(
+            self._conn._endpoint,
+            headers=self._conn._headers,
+            json={"requests": [{"type": "execute", "stmt": stmt}, {"type": "close"}]},
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        item = data["results"][0]
+        if item.get("type") == "error":
+            msg = item.get("error", {}).get("message", "Erro no Turso")
+            if "UNIQUE constraint" in msg or "constraint" in msg.lower():
+                raise sqlite3.IntegrityError(msg)
+            raise sqlite3.OperationalError(msg)
+
+        res = item["response"]["result"]
+        cols = [c["name"] for c in res.get("cols", [])]
+        self._rows = [
+            _TursoRow(cols, [_decode_cell(cell) for cell in r])
+            for r in res.get("rows", [])
+        ]
+        self._idx = 0
+        rowid = res.get("last_insert_rowid")
+        self.lastrowid = int(rowid) if rowid is not None else None
+        return self
+
+    def fetchone(self):
+        if self._idx >= len(self._rows):
+            return None
+        row = self._rows[self._idx]
+        self._idx += 1
+        return row
+
+    def fetchall(self):
+        rest = self._rows[self._idx:]
+        self._idx = len(self._rows)
+        return rest
+
+
+class _TursoConn:
+    def __init__(self, url: str, token: str):
+        base = url.replace("libsql://", "https://").rstrip("/")
+        self._endpoint = f"{base}/v2/pipeline"
+        self._headers = {
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+        }
+        self._client = httpx.Client(timeout=15.0)
+
+    def cursor(self):
+        return _TursoCursor(self)
+
+    def commit(self):
+        pass
+
+    def close(self):
+        self._client.close()
+
+
 def get_conn():
+    if TURSO_DATABASE_URL and TURSO_AUTH_TOKEN:
+        return _TursoConn(TURSO_DATABASE_URL, TURSO_AUTH_TOKEN)
     os.makedirs(DATA_DIR, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
