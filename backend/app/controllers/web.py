@@ -6,14 +6,14 @@ import secrets
 
 from app.controllers.auth import cadastrar_usuario, autenticar_usuario
 from app.controllers.auth import obter_usuario_logado
-from app.config import SESSION_DURATION_DAYS
+from app.config import SESSION_DURATION_DAYS, TEMPLATES_DIR
 from app.models.session import SessionRepository
 from app.database import get_conn
 from app.controllers.trilha import listar_trilhas
 
 session_repo = SessionRepository()
 
-templates = Jinja2Templates(directory="front/templates")
+templates = Jinja2Templates(directory=TEMPLATES_DIR)
 
 def landing_page(request: Request):
     token = request.cookies.get("session_token")

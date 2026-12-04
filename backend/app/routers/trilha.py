@@ -2,7 +2,7 @@ import json
 from fastapi import APIRouter, Request, Form, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
-
+from app.config import TEMPLATES_DIR
 from app.controllers.auth import obter_usuario_logado
 from app.controllers.trilha import (
     listar_trilhas,
@@ -12,7 +12,7 @@ from app.controllers.trilha import (
 )
 
 router = APIRouter()
-templates = Jinja2Templates(directory="front/templates")
+templates = Jinja2Templates(directory=TEMPLATES_DIR)
 
 
 def _usuario_logado(request: Request):

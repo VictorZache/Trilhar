@@ -11,10 +11,10 @@ from app.database import get_conn
 from app.models.session import SessionRepository
 from app.models.user import UserRepository
 from app.quiz_data import QUESTOES_TODAS, CAREERS
-from app.config import SESSION_DURATION_DAYS
+from app.config import SESSION_DURATION_DAYS, TEMPLATES_DIR
 
 router = APIRouter()
-templates = Jinja2Templates(directory="front/templates")
+templates = Jinja2Templates(directory=TEMPLATES_DIR)
 QUESTOES_POR_QUIZ = 25
 
 session_repo = SessionRepository()
