@@ -65,7 +65,7 @@ async def missao_page(request: Request, trilha_id: int, missao_id: int):
 async def missao_responder(request: Request, trilha_id: int, missao_id: int):
     usuario = _usuario_logado(request)
     if not usuario:
-        return RedirectResponse("/login")
+        return RedirectResponse("/login", status_code=status.HTTP_303_SEE_OTHER)
 
     form = await request.form()
     tipo_jogo = form.get("tipo_jogo", "ordem")

@@ -12,7 +12,6 @@ from app.database import get_conn
 from app.controllers.trilha import listar_trilhas
 
 session_repo = SessionRepository()
-
 templates = Jinja2Templates(directory=TEMPLATES_DIR)
 
 def landing_page(request: Request):
@@ -200,7 +199,7 @@ def perfil_post(request: Request, bio: str = "", escola: str = ""):
     token = request.cookies.get("session_token")
     usuario = obter_usuario_logado(token)
     if not usuario:
-        return RedirectResponse("/login")
+        return RedirectResponse("/login", status_code=status.HTTP_303_SEE_OTHER)
 
     conn = get_conn()
     try:
